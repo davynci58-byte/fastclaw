@@ -1,0 +1,3 @@
+[submodule "skills/nvidia-vision"]
+	path = skills/nvidia-vision
+	url = https://github.com/davynci58-byte/nvidia-vision

@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "updatedAt": "2026-05-14T13:44:12.615Z",
+  "entries": {
+    "memory:memory/2026-05-11.md:1:16": {
+      "key": "memory:memory/2026-05-11.md:1:16",
+      "path": "memory/2026-05-11.md",
+      "startLine": 1,
+      "endLine": 16,
+      "source": "memory",
+      "snippet": "# 2026-05-11 — Magnus Chess Server Hardening ## What was done - Full server scan documented: services, files, DB, secrets, nginx config - **HTTPS:** Let's Encrypt cert deployed on port 443 (moved xray/V2Ray first, then moved to 8443 temporarily, then to 443 after xray removal) - **X-UI / V2Ray removed:** stopped, disabled, binary + service files deleted - **Duplicate bot killed:** bot-test.js removed, service deleted - **Secrets secured:** all moved to .env, hardcoded values removed from source files - **Stockfish bug fixed:** checkAndUnlockThemes sync/async .catch error resolved - **Admin password:** changed to generated value in .env - **Signing secret:** regenerated 64-char hex, no more",
+      "recallCount": 3,
+      "dailyCount": 0,
+      "groundedCount": 0,
+      "totalScore": 2.230345484979253,
+      "maxScore": 0.9658980909479669,
+      "firstRecalledAt": "2026-05-12T03:06:09.747Z",
+      "lastRecalledAt": "2026-05-14T13:44:12.615Z",
+      "queryHashes": [
+        "ba9c61ae4446",
+        "923e2b81ef1c",
+        "323b98ec8f78"
+      ],
+      "recallDays": [
+        "2026-05-12",
+        "2026-05-13",
+        "2026-05-14"
+      ],
+      "conceptTags": [
+        "xray/v2ray",
+        "x-ui",
+        "bot-test.js",
+        "sync/async",
+        "64-char",
+        "magnus",
+        "chess",
+        "server"
+      ]
+    },
+    "memory:memory/2026-05-10.md:1:13": {
+      "key": "memory:memory/2026-05-10.md:1:13",
+      "path": "memory/2026-05-10.md",
+      "startLine": 1,
+      "endLine": 13,
+      "source": "memory",
+      "snippet": "# 2026-05-10 ## Magnus Chess Bot Admin Page - Kono pointed me to http://konoyves.shop/admin — admin panel for a Magnus Chess Bot - Uses custom dark theme CSS with auth via /api/admin/login - Tabs: Dashboard, Users, Games, Active Games - Kono wants: Bootstrap upgrade, real data display, better overall - Need to get access to the source code to update it ## Pick-me-up Video - Kono wants this YouTube short sent when feeling down: https://youtube.com/shorts/WtYBeKOMk30 - Saved to MEMORY.md",
+      "recallCount": 2,
+      "dailyCount": 0,
+      "groundedCount": 0,
+      "totalScore": 1.2660638800859325,
+      "maxScore": 0.6330320827674871,
+      "firstRecalledAt": "2026-05-13T05:18:43.527Z",
+      "lastRecalledAt": "2026-05-14T13:44:12.615Z",
+      "queryHashes": [
+        "923e2b81ef1c",
+        "323b98ec8f78"
+      ],
+      "recallDays": [
+        "2026-05-13",
+        "2026-05-14"
+      ],
+      "conceptTags": [
+        "konoyves.shop/admin",
+        "api/admin/login",
+        "pick-me-up",
+        "youtube.com/shorts/wtybekomk30",
+        "memory.md",
+        "magnus",
+        "chess",
+        "bot"
+      ]
+    }
+  }
+}

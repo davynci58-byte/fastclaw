@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knight's Bazaar ⚔️</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f0f1a; color: #e0e0e0; }
+    header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e94560; position: sticky; top: 0; z-index: 100; }
+    header h1 { font-size: 1.5rem; color: #e94560; }
+    header h1 span { color: #fff; }
+    .cart-btn { background: #e94560; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; position: relative; }
+    .cart-btn:hover { background: #d63851; }
+    .cart-count { background: #fff; color: #e94560; border-radius: 50%; padding: 0.1rem 0.4rem; font-size: 0.75rem; font-weight: bold; margin-left: 0.3rem; }
+    .hero { text-align: center; padding: 3rem 2rem; background: linear-gradient(135deg, #1a1a2e 0%, #533483 100%); margin-bottom: 2rem; }
+    .hero h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .hero p { color: #aaa; font-size: 1.1rem; }
+    .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; margin-bottom: 2rem; padding: 0 2rem; }
+    .filters button { background: #1a1a2e; color: #ccc; border: 1px solid #333; padding: 0.5rem 1.2rem; border-radius: 20px; cursor: pointer; transition: all 0.2s; }
+    .filters button:hover, .filters button.active { background: #e94560; color: #fff; border-color: #e94560; }
+    .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; padding: 0 2rem 2rem; max-width: 1200px; margin: 0 auto; }
+    .product-card { background: #1a1a2e; border-radius: 12px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; border: 1px solid #2a2a3e; }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(233, 69, 96, 0.15); }
+    .product-card img { width: 100%; height: 220px; object-fit: cover; display: block; background: #16213e; }
+    .product-info { padding: 1rem; }
+    .product-info h3 { font-size: 1rem; margin-bottom: 0.3rem; }
+    .product-info .category { font-size: 0.8rem; color: #888; margin-bottom: 0.5rem; }
+    .product-info .price { font-size: 1.2rem; font-weight: bold; color: #e94560; }
+    .product-info .add-btn { background: #e94560; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 0.8rem; font-size: 0.9rem; transition: background 0.2s; }
+    .product-info .add-btn:hover { background: #d63851; }
+    .product-info .add-btn.added { background: #2ecc71; }
+    /* Cart Modal */
+    .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 200; justify-content: center; align-items: center; }
+    .modal.open { display: flex; }
+    .modal-content { background: #1a1a2e; border-radius: 12px; padding: 2rem; max-width: 500px; width: 90%; max-height: 80vh; overflow-y: auto; border: 1px solid #2a2a3e; }
+    .modal-content h2 { margin-bottom: 1rem; color: #e94560; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid #2a2a3e; }
+    .cart-item-info { flex: 1; }
+    .cart-item-name { font-weight: 500; }
+    .cart-item-price { color: #e94560; }
+    .cart-item-qty { display: flex; align-items: center; gap: 0.5rem; }
+    .cart-item-qty button { background: #2a2a3e; color: #fff; border: none; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+    .cart-item-qty button:hover { background: #e94560; }
+    .cart-total { text-align: right; margin-top: 1rem; padding-top: 1rem; border-top: 2px solid #e94560; font-size: 1.2rem; }
+    .cart-total span { color: #e94560; font-weight: bold; }
+    .close-modal { background: #2a2a3e; color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; margin-top: 1rem; width: 100%; font-size: 1rem; }
+    .close-modal:hover { background: #e94560; }
+    .empty-cart { text-align: center; padding: 2rem; color: #888; }
+    footer { text-align: center; padding: 2rem; color: #555; font-size: 0.9rem; border-top: 1px solid #2a2a3e; margin-top: 2rem; }
+    .loading { text-align: center; padding: 3rem; color: #888; }
+    @media (max-width: 600px) { header h1 { font-size: 1.1rem; } .products { grid-template-columns: 1fr 1fr; gap: 1rem; padding: 0 1rem 1rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1><span>⚔️ Knight's</span> Bazaar</h1>
+    <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
+  </header>
+
+  <section class="hero">
+    <h2>Quality Goods for the Modern Knight</h2>
+    <p>Premium products, fair prices, delivered with honor.</p>
+  </section>
+
+  <div class="filters" id="filters">
+    <button class="active" onclick="filterProducts('all')">All</button>
+  </div>
+
+  <div class="products" id="products">
+    <div class="loading">Loading products...</div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="modal" id="cartModal">
+    <div class="modal-content">
+      <h2>🛒 Your Cart</h2>
+      <div id="cartItems"></div>
+      <div class="cart-total">Total: <span id="cartTotal">$0.00</span></div>
+      <button class="close-modal" onclick="closeCart()">Continue Shopping</button>
+    </div>
+  </div>
+
+  <footer>⚔️ Knight's Bazaar &mdash; Deployed with honor.</footer>
+
+  <script>
+    const BP = window.BASE_PATH || '';
+    let cart = {};
+
+    // Load products
+    async function loadProducts(category) {
+      const url = category && category !== 'all' ? `${BP}/api/products?category=${category}` : `${BP}/api/products`;
+      const res = await fetch(url);
+      const products = await res.json();
+      renderProducts(products);
+    }
+
+    // Load categories
+    async function loadCategories() {
+      const res = await fetch(`${BP}/api/categories`);
+      const cats = await res.json();
+      const container = document.getElementById('filters');
+      cats.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.textContent = cat;
+        btn.onclick = () => filterProducts(cat);
+        container.appendChild(btn);
+      });
+    }
+
+    function filterProducts(cat) {
+      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+      loadProducts(cat);
+    }
+
+    function renderProducts(products) {
+      const container = document.getElementById('products');
+      container.innerHTML = products.map(p => `
+        <div class="product-card">
+          <img src="${p.image}" alt="${p.name}" loading="lazy">
+          <div class="product-info">
+            <h3>${p.name}</h3>
+            <div class="category">${p.category}</div>
+            <div class="price">$${p.price.toFixed(2)}</div>
+            <button class="add-btn" id="add-${p.id}" onclick="addToCart(${p.id}, '${p.name}', ${p.price})">
+              Add to Cart
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(id, name, price) {
+      if (!cart[id]) cart[id] = { id, name, price, qty: 0 };
+      cart[id].qty++;
+      updateCartUI();
+      const btn = document.getElementById(`add-${id}`);
+      btn.textContent = '✓ Added!';
+      btn.classList.add('added');
+      setTimeout(() => { btn.textContent = 'Add to Cart'; btn.classList.remove('added'); }, 1200);
+    }
+
+    function removeFromCart(id) {
+      if (cart[id]) {
+        cart[id].qty--;
+        if (cart[id].qty <= 0) delete cart[id];
+      }
+      updateCartUI();
+      renderCartModal();
+    }
+
+    function updateCartUI() {
+      const count = Object.values(cart).reduce((sum, item) => sum + item.qty, 0);
+      document.getElementById('cartCount').textContent = count;
+    }
+
+    function openCart() {
+      renderCartModal();
+      document.getElementById('cartModal').classList.add('open');
+    }
+
+    function closeCart() {
+      document.getElementById('cartModal').classList.remove('open');
+    }
+
+    function renderCartModal() {
+      const container = document.getElementById('cartItems');
+      const items = Object.values(cart);
+      if (items.length === 0) {
+        container.innerHTML = '<div class="empty-cart">Your cart is empty ⚔️</div>';
+        document.getElementById('cartTotal').textContent = '$0.00';
+        return;
+      }
+      container.innerHTML = items.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+          </div>
+          <div class="cart-item-qty">
+            <button onclick="removeFromCart(${item.id})">−</button>
+            <span>${item.qty}</span>
+            <button onclick="addToCart(${item.id}, '${item.name}', ${item.price})">+</button>
+          </div>
+        </div>
+      `).join('');
+      const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+      document.getElementById('cartTotal').textContent = `$${total.toFixed(2)}`;
+    }
+
+    // Close modal on background click
+    document.getElementById('cartModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeCart();
+    });
+
+    // Init
+    loadCategories();
+    loadProducts('all');
+  </script>
+</body>
+</html>
