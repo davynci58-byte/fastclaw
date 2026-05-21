@@ -1,4 +1,4 @@
-#include "excalibur/excalibur.h"
+#include "fastclaw/fastclaw.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -12,13 +12,6 @@ struct ex_config {
     int count;
     char* path; /* for reference */
 };
-
-static int hash_key(const char* key) {
-    unsigned long h = 5381;
-    int c;
-    while ((c = *key++)) h = ((h << 5) + h) + (unsigned char)c;
-    return (int)(h % MAX_KEYS);
-}
 
 ex_config_t* ex_config_load(const char* path) {
     if (!path) return NULL;
@@ -73,9 +66,10 @@ ex_config_t* ex_config_load(const char* path) {
         }
 
         /* Build full key: section.key or just key */
-        char full_key[512];
+        char full_key[2304];
         if (section[0]) {
-            snprintf(full_key, sizeof(full_key), "%s.%s", section, key);
+            int n = snprintf(full_key, sizeof(full_key), "%s.%s", section, key);
+            if (n >= (int)sizeof(full_key)) continue;
         } else {
             strncpy(full_key, key, sizeof(full_key) - 1);
         }

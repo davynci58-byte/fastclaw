@@ -1,5 +1,5 @@
-; Excalibur Configuration Example
-; Copy to excalibur.conf and fill in your keys
+; Fastclaw Configuration Example
+; Copy to fastclaw.conf and fill in your keys
 
 [gateway]
 port = 8080

@@ -1,4 +1,4 @@
-#include "excalibur/excalibur.h"
+#include "fastclaw/fastclaw.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -69,10 +69,10 @@ int ex_gateway_start(ex_gateway_t* gw) {
     signal(SIGINT, sigint_handler);
     signal(SIGTERM, sigint_handler);
 
-    ex_log(EX_LOG_INFO, "Excalibur v%d.%d.%d started",
-           EXCALIBUR_VERSION_MAJOR,
-           EXCALIBUR_VERSION_MINOR,
-           EXCALIBUR_VERSION_PATCH);
+    ex_log(EX_LOG_INFO, "Fastclaw v%d.%d.%d started",
+           FASTCLAW_VERSION_MAJOR,
+           FASTCLAW_VERSION_MINOR,
+           FASTCLAW_VERSION_PATCH);
 
     return EX_OK;
 }
@@ -82,7 +82,7 @@ void ex_gateway_stop(ex_gateway_t* gw) {
         gw->running = false;
         g_running = 0;
     }
-    ex_log(EX_LOG_INFO, "Excalibur stopped");
+    ex_log(EX_LOG_INFO, "Fastclaw stopped");
 }
 
 int ex_gateway_run(ex_gateway_t* gw) {

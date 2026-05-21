@@ -1,4 +1,4 @@
-#include "excalibur/excalibur.h"
+#include "fastclaw/fastclaw.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -38,6 +38,10 @@ int (*ex_plugin_symbol(void* handle, const char* name))(void) {
     FARPROC proc = GetProcAddress((HMODULE)handle, name);
     return (int (*)(void))proc;
 #else
-    return (int (*)(void))dlsym(handle, name);
+    /* dlsym returns void*, but POSIX guarantees it can hold function pointers.
+     * Use memcpy to avoid ISO C pedantic warnings about object->func ptr cast. */
+    union { void* obj; int (*func)(void); } u;
+    u.obj = dlsym(handle, name);
+    return u.func;
 #endif
 }

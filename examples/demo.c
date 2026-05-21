@@ -1,28 +1,28 @@
 /*
- * Excalibur Demo — Showcases gateway creation, provider registration,
+ * Fastclaw Demo — Showcases gateway creation, provider registration,
  * JSON parsing, and basic AI chat.
  */
 
-#include "excalibur/excalibur.h"
+#include "fastclaw/fastclaw.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 int main(int argc, char** argv) {
-    const char* config_path = argc > 1 ? argv[1] : "excalibur.conf";
+    const char* config_path = argc > 1 ? argv[1] : "fastclaw.conf";
 
     printf("╔═══════════════════════════════════════╗\n");
-    printf("║     Excalibur v%d.%d.%d                  ║\n",
-           EXCALIBUR_VERSION_MAJOR,
-           EXCALIBUR_VERSION_MINOR,
-           EXCALIBUR_VERSION_PATCH);
+    printf("║     Fastclaw v%d.%d.%d                  ║\n",
+           FASTCLAW_VERSION_MAJOR,
+           FASTCLAW_VERSION_MINOR,
+           FASTCLAW_VERSION_PATCH);
     printf("║     AI Agent Gateway in C              ║\n");
     printf("╚═══════════════════════════════════════╝\n\n");
 
     /* Demonstrate JSON parsing */
     printf("[1/5] JSON parser test...\n");
     {
-        const char* test_json = "{\"name\":\"Excalibur\",\"version\":1,\"features\":[\"providers\",\"channels\",\"sessions\",\"tools\"]}";
+        const char* test_json = "{\"name\":\"Fastclaw\",\"version\":1,\"features\":[\"providers\",\"channels\",\"sessions\",\"tools\"]}";
         ex_json_t* j = ex_json_parse(test_json, strlen(test_json));
         if (j) {
             ex_string_t s = ex_json_stringify(j);
@@ -71,7 +71,6 @@ int main(int argc, char** argv) {
         ex_config_t* dummy_cfg = ex_config_load("/dev/null");
         ex_provider_t* p = ex_provider_create(reg, "openai", dummy_cfg);
         if (p) {
-            char models[512];
             /* We can't easily call chat() without a real API key */
             printf("  OpenAI provider instance: created\n");
             ex_provider_destroy(p);
@@ -122,6 +121,6 @@ int main(int argc, char** argv) {
         }
     }
 
-    printf("\n✓ Excalibur demo completed successfully.\n");
+    printf("\n✓ Fastclaw demo completed successfully.\n");
     return 0;
 }

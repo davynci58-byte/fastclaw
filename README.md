@@ -1,8 +1,8 @@
-# ⚔️ Excalibur — AI Agent Gateway in C
+# ⚔️ Fastclaw — AI Agent Gateway in C
 
 > *"The sword of AI infrastructure, forged in C."*
 
-**Excalibur** is a lightweight, cross-platform AI agent gateway written entirely in C. It provides a modular framework for connecting AI language models (LLMs) to multiple messaging platforms — inspired by OpenClaw, but built for embedded systems, edge devices, and performance-critical environments.
+**Fastclaw** is a lightweight, cross-platform AI agent gateway written entirely in C. It provides a modular framework for connecting AI language models (LLMs) to multiple messaging platforms — inspired by OpenClaw, but built for embedded systems, edge devices, and performance-critical environments.
 
 ## Features
 
@@ -18,8 +18,8 @@
 ## Quick Start
 
 ```bash
-git clone https://github.com/davynci58-byte/excalibur.git
-cd excalibur
+git clone https://github.com/davynci58-byte/fastclaw.git
+cd fastclaw
 mkdir build && cd build
 cmake ..
 make
@@ -28,18 +28,18 @@ make
 ### Run the demo
 
 ```bash
-LD_LIBRARY_PATH=. ./excalibur_demo
+LD_LIBRARY_PATH=. ./fastclaw_demo
 ```
 
 ### Run tests
 
 ```bash
-LD_LIBRARY_PATH=. ./excalibur_test
+LD_LIBRARY_PATH=. ./fastclaw_test
 ```
 
 ## Configuration
 
-Create `excalibur.conf`:
+Create `fastclaw.conf`:
 
 ```ini
 ; Provider settings
@@ -66,8 +66,8 @@ Providers also read from environment variables:
 ## Architecture
 
 ```
-excalibur/
-├── include/excalibur/    # Public API headers
+fastclaw/
+├── include/fastclaw/    # Public API headers
 ├── src/
 │   ├── core/             # Core gateway engine
 │   │   ├── gateway.c     # Main event loop

@@ -1,7 +1,8 @@
-#include "excalibur/excalibur.h"
+#include "fastclaw/fastclaw.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 static int tests_passed = 0;
 static int tests_failed = 0;
@@ -108,18 +109,18 @@ void test_json(void) {
 void test_config(void) {
     printf("\n=== Config Tests ===\n");
 
-    FILE* f = fopen("/tmp/excalibur_test.conf", "w");
+    FILE* f = fopen("/tmp/fastclaw_test.conf", "w");
     if (f) {
         fprintf(f, "# test config\n");
         fprintf(f, "port = 8080\n");
-        fprintf(f, "name = \"excalibur\"\n");
+        fprintf(f, "name = \"fastclaw\"\n");
         fprintf(f, "[provider]\n");
         fprintf(f, "model = gpt-4o\n");
         fprintf(f, "key = sk-123\n");
         fclose(f);
     }
 
-    ex_config_t* cfg = ex_config_load("/tmp/excalibur_test.conf");
+    ex_config_t* cfg = ex_config_load("/tmp/fastclaw_test.conf");
     test_run("load config", cfg != NULL);
 
     if (cfg) {
@@ -132,7 +133,7 @@ void test_config(void) {
         ex_config_free(cfg);
     }
 
-    unlink("/tmp/excalibur_test.conf");
+    unlink("/tmp/fastclaw_test.conf");
 }
 
 void test_registry(void) {
@@ -154,10 +155,10 @@ void test_registry(void) {
 }
 
 int main(void) {
-    printf("Excalibur v%d.%d.%d Core Tests\n",
-           EXCALIBUR_VERSION_MAJOR,
-           EXCALIBUR_VERSION_MINOR,
-           EXCALIBUR_VERSION_PATCH);
+    printf("Fastclaw v%d.%d.%d Core Tests\n",
+           FASTCLAW_VERSION_MAJOR,
+           FASTCLAW_VERSION_MINOR,
+           FASTCLAW_VERSION_PATCH);
 
     test_string();
     test_json();
