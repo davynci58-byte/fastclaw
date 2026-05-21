@@ -215,7 +215,7 @@ static int nvidia_chat_internal(void* p, const char* system_prompt,
         if (snplen > sizeof(snippet) - 1) snplen = sizeof(snippet) - 1;
         memcpy(snippet, body.data + start, snplen);
         snippet[snplen] = '\0';
-        ex_log(EX_LOG_DEBUG, "NVIDIA: body[%zu..%zu]: %s", start, start + snplen, snippet);
+        ex_log(EX_LOG_INFO, "NVIDIA: body[%zu..%zu]: %s", start, start + snplen, snippet);
     }
 
     /* Make HTTP request via libcurl */

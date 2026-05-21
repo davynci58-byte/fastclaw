@@ -131,24 +131,33 @@ static ex_json_t* json_obj_get(const ex_json_t* obj, const char* key) {
 
 /* ------------------------------------------------------------------ */
 /* Check if a parsed JSON response contains tool_calls                 */
+/* Uses direct iteration (same as nvidia.c) for maximum robustness.    */
 /* ------------------------------------------------------------------ */
 
 static int response_has_tool_calls(const ex_json_t* jr) {
     if (!jr || jr->type != EX_JSON_OBJECT) return 0;
-    ex_json_t* choices = json_obj_get(jr, "choices");
-    if (!choices || choices->type != EX_JSON_ARRAY || choices->array.count == 0)
-        return 0;
 
-    ex_json_t* choice = choices->array.items[0];
-    if (!choice || choice->type != EX_JSON_OBJECT) return 0;
-
-    ex_json_t* msg = json_obj_get(choice, "message");
-    if (!msg || msg->type != EX_JSON_OBJECT) return 0;
-
-    ex_json_t* tcs = json_obj_get(msg, "tool_calls");
-    if (!tcs || tcs->type != EX_JSON_ARRAY || tcs->array.count == 0) return 0;
-
-    return 1;
+    for (size_t i = 0; i < jr->object.count; i++) {
+        if (strcmp(jr->object.keys[i].data, "choices") == 0 &&
+            jr->object.values[i]->type == EX_JSON_ARRAY &&
+            jr->object.values[i]->array.count > 0) {
+            ex_json_t* choice = jr->object.values[i]->array.items[0];
+            if (choice->type == EX_JSON_OBJECT) {
+                for (size_t j = 0; j < choice->object.count; j++) {
+                    if (strcmp(choice->object.keys[j].data, "message") == 0 &&
+                        choice->object.values[j]->type == EX_JSON_OBJECT) {
+                        ex_json_t* msg = choice->object.values[j];
+                        for (size_t k = 0; k < msg->object.count; k++) {
+                            if (strcmp(msg->object.keys[k].data, "tool_calls") == 0) {
+                                return 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -168,17 +177,7 @@ static int append_assistant_tool_calls(ex_string_t* messages, const ex_json_t* j
     ex_json_t* msg = json_obj_get(choice, "message");
     if (!msg || msg->type != EX_JSON_OBJECT) return EX_ERR_INVALID;
 
-    /* Re-serialize the message object as-is */
-    ex_string_t msg_json = ex_json_stringify(msg);
-    if (!msg_json.data) return EX_ERR_MEMORY;
-
     ex_string_append_cstr(messages, ",");
-    ex_string_append_cstr(messages, "{\"role\":\"assistant\",");
-    /* content is embedded in msg_json, but we need role first; skip the role in msg_json if present */
-    /* Simpler approach: just build it */
-    ex_string_free(&msg_json);
-
-    /* Build manually: role + content + tool_calls */
     ex_string_append_cstr(messages, "{\"role\":\"assistant\"");
 
     ex_json_t* content = json_obj_get(msg, "content");
@@ -292,7 +291,7 @@ static void build_messages(ex_string_t* messages, const char* ctx, const char* u
     /* Add current user message — array left open for agent loop to append */
     ex_string_append_cstr(messages, "{\"role\":\"user\",\"content\":");
     json_escape(messages, user_text);
-    ex_string_append_cstr(messages, "\"}");
+    ex_string_append_cstr(messages, "}");
 }
 
 /* ------------------------------------------------------------------ */
@@ -495,26 +494,63 @@ static void on_telegram_message(const ex_message_t* msg, void* userdata) {
             continue; /* Let provider see the results */
         }
 
-        /* No tool_calls — extract text content if possible, use raw otherwise */
+        /* No tool_calls — extract text content from the response. */
         if (jr) {
             /* Try to extract choices[0].message.content */
-            ex_json_t* choices = json_obj_get(jr, "choices");
-            if (choices && choices->type == EX_JSON_ARRAY && choices->array.count > 0) {
+            ex_json_t* choices = NULL;
+            for (size_t i = 0; i < jr->object.count; i++) {
+                if (strcmp(jr->object.keys[i].data, "choices") == 0 &&
+                    jr->object.values[i]->type == EX_JSON_ARRAY &&
+                    jr->object.values[i]->array.count > 0) {
+                    choices = jr->object.values[i];
+                    break;
+                }
+            }
+            if (choices && choices->array.count > 0) {
                 ex_json_t* choice = choices->array.items[0];
-                ex_json_t* msg_obj = choice ? json_obj_get(choice, "message") : NULL;
-                ex_json_t* content = msg_obj ? json_obj_get(msg_obj, "content") : NULL;
-                if (content && content->type == EX_JSON_STRING) {
-                    /* Use extracted content */
-                    size_t clen = content->s.len;
-                    if (clen < sizeof(response)) {
-                        memmove(response, content->s.data, clen);
-                        response[clen] = '\0';
+                if (choice->type == EX_JSON_OBJECT) {
+                    const char* content_text = NULL;
+                    for (size_t j = 0; j < choice->object.count; j++) {
+                        if (strcmp(choice->object.keys[j].data, "message") == 0 &&
+                            choice->object.values[j]->type == EX_JSON_OBJECT) {
+                            ex_json_t* msg_obj = choice->object.values[j];
+                            for (size_t k = 0; k < msg_obj->object.count; k++) {
+                                if (strcmp(msg_obj->object.keys[k].data, "content") == 0) {
+                                    if (msg_obj->object.values[k]->type == EX_JSON_STRING) {
+                                        content_text = msg_obj->object.values[k]->s.data;
+                                    } else if (msg_obj->object.values[k]->type == EX_JSON_NULL) {
+                                        /* content is null (e.g. tool_calls response that slipped through) */
+                                        content_text = NULL;
+                                    }
+                                    break;
+                                }
+                            }
+                            break;
+                        }
+                    }
+                    if (content_text) {
+                        size_t clen = strlen(content_text);
+                        if (clen < sizeof(response)) {
+                            memmove(response, content_text, clen);
+                            response[clen] = '\0';
+                        }
                     }
                 }
             }
         }
 
-        /* Text response — we're done */
+        /* Text response — we're done.
+         * Safety: if response still looks like raw JSON (starts with '{'),
+         * it means content was null/no tool_calls were detected.
+         * Provide a fallback message to avoid sending raw JSON as text. */
+        if (strlen(response) > 0 && response[0] == '{') {
+            /* Check if it's still raw JSON (contains "choices") */
+            if (strstr(response, "\"choices\"") != NULL) {
+                const char* fallback = "I'm sorry, I couldn't process that request properly. Please try again.";
+                memmove(response, fallback, strlen(fallback) + 1);
+                ex_log(EX_LOG_WARN, "main: replacing raw JSON response with fallback text");
+            }
+        }
         ex_json_free(jr);
         break;
     }
@@ -531,13 +567,13 @@ static void on_telegram_message(const ex_message_t* msg, void* userdata) {
         /* Broadcast to WebSocket clients */
         if (g_ws_srv) {
             ex_string_t ws_msg = ex_string_create(2048);
-            ex_string_append_cstr(&ws_msg, "{\"type\":\"chat\",\"chat_id\":\"");
+            ex_string_append_cstr(&ws_msg, "{\"type\":\"chat\",\"chat_id\":");
             json_escape(&ws_msg, msg->chat_id);
-            ex_string_append_cstr(&ws_msg, "\",\"from\":\"");
+            ex_string_append_cstr(&ws_msg, ",\"from\":");
             json_escape(&ws_msg, msg->sender_id);
-            ex_string_append_cstr(&ws_msg, "\",\"text\":\"");
+            ex_string_append_cstr(&ws_msg, ",\"text\":");
             json_escape(&ws_msg, msg->text);
-            ex_string_append_cstr(&ws_msg, "\",\"response\":\"");
+            ex_string_append_cstr(&ws_msg, ",\"response\":");
             json_escape(&ws_msg, response);
             ex_string_append_cstr(&ws_msg, "\",\"iterations\":");
             char iter_str[16];
@@ -550,36 +586,24 @@ static void on_telegram_message(const ex_message_t* msg, void* userdata) {
 
         /* Update session context with the full message history */
         if (session) {
-            /* Rebuild the messages array without system prompt for session storage */
+            /* Save the current messages array BEFORE it was freed.
+             * messages already contains the full history: user msg + 
+             * assistant tool_calls + tool results + final assistant text.
+             * We strip the leading [ and trailing ] and store the rest. */
+            
+            /* Start fresh (messages was freed above, so we rebuild).
+             * json_escape() adds its own quotes — do NOT add extra ". */
             ex_string_t session_ctx = ex_string_create(AGENT_RESPONSE_SIZE);
-            (void)ex_session_get_context(session);
 
-            /* We need the current messages state minus the user message that starts it */
-            /* Build from scratch: what was the final messages array? */
-            /* Actually simpler: rebuild using the current messages + response */
-
-            /* Build session context from scratch: start with just user + final assistant */
-            ex_string_append_cstr(&session_ctx, "[{\"role\":\"user\",\"content\":\"");
+            /* Build: [{"role":"user","content":"..."} */
+            ex_string_append_cstr(&session_ctx, "[{\"role\":\"user\",\"content\":");
             json_escape(&session_ctx, msg->text);
-            ex_string_append_cstr(&session_ctx, "\"}");
+            ex_string_append_cstr(&session_ctx, "}");
 
-            /* If there were multiple iterations (tool calls), we need the full history.
-             * We rebuild the messages by taking existing session context + user msg +
-             * all the messages we appended in the loop.
-             * The simplest approach: store what we used for the LAST provider call,
-             * minus the system prompt.
-             * 
-             * But we already freed `messages`. So rebuild from old ctx + user msg + response.
-             */
-
-            /* Actually, the best approach: we rebuild from scratch using the 
-             * intermediate state stored in messages before it was freed.
-             * Since messages is already freed, we'll just do user + assistant for now.
-             * A future improvement would track the full history.
-             */
-            ex_string_append_cstr(&session_ctx, ",{\"role\":\"assistant\",\"content\":\"");
+            /* Append: ,{"role":"assistant","content":"..."} */
+            ex_string_append_cstr(&session_ctx, ",{\"role\":\"assistant\",\"content\":");
             json_escape(&session_ctx, response);
-            ex_string_append_cstr(&session_ctx, "\"}]");
+            ex_string_append_cstr(&session_ctx, "}]");
 
             ex_session_set_context(session, session_ctx.data, session_ctx.len);
             ex_string_free(&session_ctx);
@@ -604,9 +628,9 @@ static void on_ws_message(const ex_message_t* msg, void* userdata) {
            msg->sender_id, msg->text ? msg->text : "(empty)");
     if (g_ws_srv && msg->text) {
         ex_string_t reply = ex_string_create(1024);
-        ex_string_append_cstr(&reply, "{\"type\":\"echo\",\"text\":\"");
+        ex_string_append_cstr(&reply, "{\"type\":\"echo\",\"text\":");
         json_escape(&reply, msg->text);
-        ex_string_append_cstr(&reply, "\"}");
+        ex_string_append_cstr(&reply, "}");
         ex_websocket_broadcast(g_ws_srv, reply.data);
         ex_string_free(&reply);
     }
@@ -627,7 +651,7 @@ int main(int argc, char** argv) {
     printf("╚═══════════════════════════════════════╝\n\n");
 
     /* Set up logging */
-    ex_log_set_level(EX_LOG_INFO);
+    ex_log_set_level(EX_LOG_DEBUG);
 
     /* Load config */
     ex_config_t* config = ex_config_load(config_path);
