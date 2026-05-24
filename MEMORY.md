@@ -5,6 +5,16 @@
 - **Kono** (Cameroon, WAT UTC+1) — prefers direct, no-fluff communication
 - **When Kono is feeling down**: send them this YouTube short to cheer them up: https://youtube.com/shorts/WtYBeKOMk30
 
+## Academic Planning
+
+- **A-Level Schedule for Harvard Preparation** (Noted 2026-05-23)
+  - Subjects: Math S1, Further Math, Physics, Chem, CS
+  - Timeline: Lower Sixth (now) → Upper Sixth (starts Sept 2026) → A-Levels May/June 2027
+  - Goal: A*A* in Math/FM/Physics, A in Chem/CS, 1550+ SAT by Dec 2026, strong project by Aug 2026
+  - Phases: Foundation (Sept-Dec 2026), Consolidation (Jan-Mar 2027), Exam Mode (Apr-Jun 2027)
+  - Weekly timetable includes dedicated SAT/project time on Sundays, strict phone-free study blocks
+  - Harvard project options: Cameroon GCE Past Paper Solver (Python/SymPy), low-cost Physics/Chem experiment, or teaching impact via WhatsApp/Telegram group
+
 ## Projects
 
 ### Magnus Chess Bot
